@@ -1,0 +1,23 @@
+[PROJECT]
+Target=R-KD.hex
+Processor_Text=PIC18F2550
+CCSVersion=5.049
+Compiler=PCH
+[Target Data]
+FileList=R-KD.c
+[R-KD.c]
+Type=4
+[mru-list]
+1=R-KD.c
+[Units]
+Count=1
+1=R-KD (main)
+
+[defines]
+buildcount=1
+
+[ProjectLog]
+Days=1
+D1=27-12-2026
+D1_L=1
+D1_L1=[69347]Project Closed.

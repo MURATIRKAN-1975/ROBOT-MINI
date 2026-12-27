@@ -1,0 +1,577 @@
+CCS PCH C Compiler, Version 5.049, 5967               27-Ara-26 19:15
+
+               Filename:   C:\Users\mur77\OneDrive\Desktop\R\R-KD.lst
+
+               ROM used:   1014 bytes (3%)
+                           Largest free fragment is 31750
+               RAM used:   32 (2%) at main() level
+                           47 (2%) worst case
+               Stack used: 3 locations (2 in main + 1 for interrupts)
+               Stack size: 31
+
+*
+0000:  GOTO   034E
+*
+0008:  MOVWF  04
+000A:  MOVFF  FD8,05
+000E:  MOVFF  FE0,06
+0012:  MOVLB  0
+0014:  MOVFF  FE9,0C
+0018:  MOVFF  FEA,07
+001C:  MOVFF  FE1,08
+0020:  MOVFF  FE2,09
+0024:  MOVFF  FD9,0A
+0028:  MOVFF  FDA,0B
+002C:  MOVFF  FF3,12
+0030:  MOVFF  FF4,13
+0034:  MOVFF  FFA,14
+0038:  MOVFF  FF5,15
+003C:  MOVFF  FF6,16
+0040:  MOVFF  FF7,17
+0044:  MOVFF  00,0E
+0048:  MOVFF  01,0F
+004C:  MOVFF  02,10
+0050:  MOVFF  03,11
+0054:  BTFSS  F9D.5
+0056:  GOTO   0060
+005A:  BTFSC  F9E.5
+005C:  GOTO   0116
+0060:  MOVFF  0E,00
+0064:  MOVFF  0F,01
+0068:  MOVFF  10,02
+006C:  MOVFF  11,03
+0070:  MOVFF  0C,FE9
+0074:  MOVFF  07,FEA
+0078:  BSF    07.7
+007A:  MOVFF  08,FE1
+007E:  MOVFF  09,FE2
+0082:  MOVFF  0A,FD9
+0086:  MOVFF  0B,FDA
+008A:  MOVFF  12,FF3
+008E:  MOVFF  13,FF4
+0092:  MOVFF  14,FFA
+0096:  MOVFF  15,FF5
+009A:  MOVFF  16,FF6
+009E:  MOVFF  17,FF7
+00A2:  MOVF   04,W
+00A4:  MOVFF  06,FE0
+00A8:  MOVFF  05,FD8
+00AC:  RETFIE 0
+.................... #include <18F2550.h> 
+.................... //////////// Standard Header file for the PIC18F2550 device //////////////// 
+.................... /////////////////////////////////////////////////////////////////////////// 
+.................... ////        (C) Copyright 1996, 2014 Custom Computer Services          //// 
+.................... //// This source code may only be used by licensed users of the CCS C  //// 
+.................... //// compiler.  This source code may only be distributed to other      //// 
+.................... //// licensed users of the CCS C compiler.  No other use, reproduction //// 
+.................... //// or distribution is permitted without written permission.          //// 
+.................... //// Derivative programs created using this software in object code    //// 
+.................... //// form are not restricted in any way.                               //// 
+.................... /////////////////////////////////////////////////////////////////////////// 
+.................... #device PIC18F2550 
+00AE:  MOVF   2A,W
+00B0:  MULWF  2C
+00B2:  MOVFF  FF3,01
+00B6:  MOVFF  FF4,00
+00BA:  MULWF  2D
+00BC:  MOVF   FF3,W
+00BE:  ADDWF  00,F
+00C0:  MOVF   2B,W
+00C2:  MULWF  2C
+00C4:  MOVF   FF3,W
+00C6:  ADDWFC 00,W
+00C8:  MOVWF  02
+00CA:  GOTO   0140 (RETURN)
+*
+0180:  DATA 4F,4B
+0182:  DATA 3A,25
+0184:  DATA 63,0A
+0186:  DATA 00,00
+*
+0304:  TBLRD*+
+0306:  MOVFF  FF6,21
+030A:  MOVFF  FF7,22
+030E:  MOVF   FF5,W
+0310:  BTFSS  F9E.4
+0312:  BRA    0310
+0314:  MOVWF  FAD
+0316:  MOVFF  21,FF6
+031A:  MOVFF  22,FF7
+031E:  DECFSZ 20,F
+0320:  BRA    0304
+0322:  GOTO   03C8 (RETURN)
+....................  
+.................... #list 
+....................  
+.................... #fuses HS,NOWDT,NOPROTECT,NOLVP,NODEBUG,USBDIV,PLL5,CPUDIV1,VREGEN 
+.................... #use delay(clock=20000000) 
+0326:  CLRF   FEA
+0328:  MOVLW  20
+032A:  MOVWF  FE9
+032C:  MOVF   FEF,W
+032E:  BZ    034A
+0330:  MOVLW  06
+0332:  MOVWF  01
+0334:  CLRF   00
+0336:  DECFSZ 00,F
+0338:  BRA    0336
+033A:  DECFSZ 01,F
+033C:  BRA    0334
+033E:  MOVLW  7B
+0340:  MOVWF  00
+0342:  DECFSZ 00,F
+0344:  BRA    0342
+0346:  DECFSZ FEF,F
+0348:  BRA    0330
+034A:  GOTO   03DE (RETURN)
+.................... #use rs232(baud=9600, parity=N, xmit=PIN_C6, rcv=PIN_C7, bits=8, stream=BLE) 
+....................  
+.................... // L298N direction pins 
+.................... #define L_IN1 PIN_B0 
+.................... #define L_IN2 PIN_B1 
+.................... #define R_IN3 PIN_B2 
+.................... #define R_IN4 PIN_B3 
+....................  
+.................... volatile char last_cmd = 'S'; 
+.................... volatile int1 new_cmd = FALSE; 
+.................... volatile int16 watchdog_ticks = 0; 
+.................... int16 current_speed = 700; // 0..1023 
+....................  
+.................... void set_speeds(int16 left_duty, int16 right_duty) { 
+....................     if (left_duty < 0)     left_duty = 0; 
+....................     if (left_duty > 1023)  left_duty = 1023; 
+*
+0188:  MOVF   24,W
+018A:  SUBLW  03
+018C:  BC    0194
+018E:  MOVLW  03
+0190:  MOVWF  24
+0192:  SETF   23
+....................     if (right_duty < 0)    right_duty = 0; 
+....................     if (right_duty > 1023) right_duty = 1023; 
+0194:  MOVF   26,W
+0196:  SUBLW  03
+0198:  BC    01A0
+019A:  MOVLW  03
+019C:  MOVWF  26
+019E:  SETF   25
+....................  
+....................     set_pwm1_duty(left_duty); 
+01A0:  MOVFF  24,02
+01A4:  MOVFF  23,01
+01A8:  RRCF   02,F
+01AA:  RRCF   01,F
+01AC:  RRCF   02,F
+01AE:  RRCF   01,F
+01B0:  RRCF   02,F
+01B2:  MOVFF  01,FBE
+01B6:  RRCF   02,F
+01B8:  RRCF   02,W
+01BA:  ANDLW  30
+01BC:  MOVWF  00
+01BE:  MOVF   FBD,W
+01C0:  ANDLW  CF
+01C2:  IORWF  00,W
+01C4:  MOVWF  FBD
+....................     set_pwm2_duty(right_duty); 
+01C6:  MOVFF  26,02
+01CA:  MOVFF  25,01
+01CE:  RRCF   02,F
+01D0:  RRCF   01,F
+01D2:  RRCF   02,F
+01D4:  RRCF   01,F
+01D6:  RRCF   02,F
+01D8:  MOVFF  01,FBB
+01DC:  RRCF   02,F
+01DE:  RRCF   02,W
+01E0:  ANDLW  30
+01E2:  MOVWF  00
+01E4:  MOVF   FBA,W
+01E6:  ANDLW  CF
+01E8:  IORWF  00,W
+01EA:  MOVWF  FBA
+01EC:  RETURN 0
+.................... } 
+....................  
+.................... void motors_stop(void) { 
+....................     set_speeds(0, 0); 
+01EE:  CLRF   24
+01F0:  CLRF   23
+01F2:  CLRF   26
+01F4:  CLRF   25
+01F6:  RCALL  0188
+....................     output_low(L_IN1); output_low(L_IN2); 
+01F8:  BCF    F93.0
+01FA:  BCF    F8A.0
+01FC:  BCF    F93.1
+01FE:  BCF    F8A.1
+....................     output_low(R_IN3); output_low(R_IN4); 
+0200:  BCF    F93.2
+0202:  BCF    F8A.2
+0204:  BCF    F93.3
+0206:  BCF    F8A.3
+0208:  RETURN 0
+.................... } 
+....................  
+.................... void motors_forward(int16 speed) { 
+....................     output_high(L_IN1); output_low(L_IN2); 
+020A:  BCF    F93.0
+020C:  BSF    F8A.0
+020E:  BCF    F93.1
+0210:  BCF    F8A.1
+....................     output_high(R_IN3); output_low(R_IN4); 
+0212:  BCF    F93.2
+0214:  BSF    F8A.2
+0216:  BCF    F93.3
+0218:  BCF    F8A.3
+....................     set_speeds(speed, speed); 
+021A:  MOVFF  22,24
+021E:  MOVFF  21,23
+0222:  MOVFF  22,26
+0226:  MOVFF  21,25
+022A:  RCALL  0188
+022C:  GOTO   0300 (RETURN)
+.................... } 
+....................  
+.................... void motors_reverse(int16 speed) { 
+....................     output_low(L_IN1); output_high(L_IN2); 
+0230:  BCF    F93.0
+0232:  BCF    F8A.0
+0234:  BCF    F93.1
+0236:  BSF    F8A.1
+....................     output_low(R_IN3); output_high(R_IN4); 
+0238:  BCF    F93.2
+023A:  BCF    F8A.2
+023C:  BCF    F93.3
+023E:  BSF    F8A.3
+....................     set_speeds(speed, speed); 
+0240:  MOVFF  22,24
+0244:  MOVFF  21,23
+0248:  MOVFF  22,26
+024C:  MOVFF  21,25
+0250:  RCALL  0188
+0252:  GOTO   0300 (RETURN)
+.................... } 
+....................  
+.................... void pivot_left(int16 speed) { 
+....................     output_low(L_IN1);  output_high(L_IN2); 
+0256:  BCF    F93.0
+0258:  BCF    F8A.0
+025A:  BCF    F93.1
+025C:  BSF    F8A.1
+....................     output_high(R_IN3); output_low(R_IN4); 
+025E:  BCF    F93.2
+0260:  BSF    F8A.2
+0262:  BCF    F93.3
+0264:  BCF    F8A.3
+....................     set_speeds(speed, speed); 
+0266:  MOVFF  22,24
+026A:  MOVFF  21,23
+026E:  MOVFF  22,26
+0272:  MOVFF  21,25
+0276:  RCALL  0188
+0278:  GOTO   0300 (RETURN)
+.................... } 
+....................  
+.................... void pivot_right(int16 speed) { 
+....................     output_high(L_IN1); output_low(L_IN2); 
+027C:  BCF    F93.0
+027E:  BSF    F8A.0
+0280:  BCF    F93.1
+0282:  BCF    F8A.1
+....................     output_low(R_IN3);  output_high(R_IN4); 
+0284:  BCF    F93.2
+0286:  BCF    F8A.2
+0288:  BCF    F93.3
+028A:  BSF    F8A.3
+....................     set_speeds(speed, speed); 
+028C:  MOVFF  22,24
+0290:  MOVFF  21,23
+0294:  MOVFF  22,26
+0298:  MOVFF  21,25
+029C:  RCALL  0188
+029E:  GOTO   0300 (RETURN)
+.................... } 
+....................  
+.................... int1 is_drive_cmd(char c) { 
+....................     return (c=='F' || c=='f' || c=='B' || c=='b' || 
+....................             c=='L' || c=='l' || c=='R' || c=='r' || 
+....................             c=='S' || c=='s'); 
+*
+00CE:  MOVF   28,W
+00D0:  SUBLW  46
+00D2:  BZ    010E
+00D4:  MOVF   28,W
+00D6:  SUBLW  66
+00D8:  BZ    010E
+00DA:  MOVF   28,W
+00DC:  SUBLW  42
+00DE:  BZ    010E
+00E0:  MOVF   28,W
+00E2:  SUBLW  62
+00E4:  BZ    010E
+00E6:  MOVF   28,W
+00E8:  SUBLW  4C
+00EA:  BZ    010E
+00EC:  MOVF   28,W
+00EE:  SUBLW  6C
+00F0:  BZ    010E
+00F2:  MOVF   28,W
+00F4:  SUBLW  52
+00F6:  BZ    010E
+00F8:  MOVF   28,W
+00FA:  SUBLW  72
+00FC:  BZ    010E
+00FE:  MOVF   28,W
+0100:  SUBLW  53
+0102:  BZ    010E
+0104:  MOVF   28,W
+0106:  SUBLW  73
+0108:  BZ    010E
+010A:  MOVLW  00
+010C:  BRA    0110
+010E:  MOVLW  01
+0110:  MOVWF  01
+0112:  GOTO   016C (RETURN)
+.................... } 
+....................  
+.................... #INT_RDA 
+.................... void ble_rx_isr(void) { 
+0116:  BTFSS  F9E.5
+0118:  BRA    0116
+011A:  MOVFF  FAE,27
+....................     char c = fgetc(BLE); 
+....................  
+....................     if (c >= '0' && c <= '9') { 
+011E:  MOVF   27,W
+0120:  SUBLW  2F
+0122:  BC    014E
+0124:  MOVF   27,W
+0126:  SUBLW  39
+0128:  BNC   014E
+....................         current_speed = (int16)(c - '0') * 113; 
+012A:  MOVLW  30
+012C:  SUBWF  27,W
+012E:  CLRF   29
+0130:  MOVWF  28
+0132:  MOVFF  29,2B
+0136:  MOVWF  2A
+0138:  CLRF   2D
+013A:  MOVLW  71
+013C:  MOVWF  2C
+013E:  BRA    00AE
+0140:  MOVFF  02,1E
+0144:  MOVFF  01,1D
+....................         watchdog_ticks = 0; 
+0148:  CLRF   1C
+014A:  CLRF   1B
+....................     } else if (c == 'q' || c == 'Q') { 
+014C:  BRA    017A
+014E:  MOVF   27,W
+0150:  SUBLW  71
+0152:  BZ    015A
+0154:  MOVF   27,W
+0156:  SUBLW  51
+0158:  BNZ   0166
+....................         current_speed = 1023; 
+015A:  MOVLW  03
+015C:  MOVWF  1E
+015E:  SETF   1D
+....................         watchdog_ticks = 0; 
+0160:  CLRF   1C
+0162:  CLRF   1B
+....................     } else if (is_drive_cmd(c)) { 
+0164:  BRA    017A
+0166:  MOVFF  27,28
+016A:  BRA    00CE
+016C:  MOVF   01,F
+016E:  BZ    017A
+....................         last_cmd = c; 
+0170:  MOVFF  27,19
+....................         new_cmd = TRUE; 
+0174:  BSF    1A.0
+....................         watchdog_ticks = 0; 
+0176:  CLRF   1C
+0178:  CLRF   1B
+....................     } 
+....................     // Ignore '\r', '\n', and unknown BLE framing bytes 
+017A:  BCF    F9E.5
+017C:  GOTO   0060
+.................... } 
+....................  
+.................... void apply_command(char cmd) { 
+....................     switch (cmd) { 
+*
+02A2:  MOVF   20,W
+02A4:  XORLW  46
+02A6:  BZ    02CE
+02A8:  XORLW  20
+02AA:  BZ    02CE
+02AC:  XORLW  24
+02AE:  BZ    02DA
+02B0:  XORLW  20
+02B2:  BZ    02DA
+02B4:  XORLW  2E
+02B6:  BZ    02E6
+02B8:  XORLW  20
+02BA:  BZ    02E6
+02BC:  XORLW  3E
+02BE:  BZ    02F2
+02C0:  XORLW  20
+02C2:  BZ    02F2
+02C4:  XORLW  21
+02C6:  BZ    02FE
+02C8:  XORLW  20
+02CA:  BZ    02FE
+02CC:  BRA    02FE
+....................         case 'F': case 'f': motors_forward(current_speed); break; 
+02CE:  MOVFF  1E,22
+02D2:  MOVFF  1D,21
+02D6:  BRA    020A
+02D8:  BRA    0300
+....................         case 'B': case 'b': motors_reverse(current_speed); break; 
+02DA:  MOVFF  1E,22
+02DE:  MOVFF  1D,21
+02E2:  BRA    0230
+02E4:  BRA    0300
+....................         case 'L': case 'l': pivot_left(current_speed);    break; 
+02E6:  MOVFF  1E,22
+02EA:  MOVFF  1D,21
+02EE:  BRA    0256
+02F0:  BRA    0300
+....................         case 'R': case 'r': pivot_right(current_speed);   break; 
+02F2:  MOVFF  1E,22
+02F6:  MOVFF  1D,21
+02FA:  BRA    027C
+02FC:  BRA    0300
+....................         case 'S': case 's': 
+....................         default:            motors_stop();                  break; 
+02FE:  RCALL  01EE
+....................     } 
+0300:  GOTO   03BA (RETURN)
+.................... } 
+....................  
+.................... void main(void) { 
+*
+034E:  CLRF   FF8
+0350:  BCF    FD0.7
+0352:  BSF    07.7
+0354:  BSF    FB8.3
+0356:  MOVLW  08
+0358:  MOVWF  FAF
+035A:  MOVLW  02
+035C:  MOVWF  FB0
+035E:  MOVLW  A6
+0360:  MOVWF  FAC
+0362:  MOVLW  90
+0364:  MOVWF  FAB
+0366:  MOVLW  53
+0368:  MOVWF  19
+036A:  BCF    1A.0
+036C:  CLRF   1C
+036E:  CLRF   1B
+0370:  MOVLW  02
+0372:  MOVWF  1E
+0374:  MOVLW  BC
+0376:  MOVWF  1D
+0378:  MOVF   FC1,W
+037A:  ANDLW  C0
+037C:  IORLW  0F
+037E:  MOVWF  FC1
+0380:  MOVLW  07
+0382:  MOVWF  FB4
+....................     set_tris_b(0x00); 
+0384:  MOVLW  00
+0386:  MOVWF  F93
+....................  
+....................     setup_ccp1(CCP_PWM); 
+0388:  BCF    F94.2
+038A:  BCF    F8B.2
+038C:  MOVLW  0C
+038E:  MOVWF  FBD
+....................     setup_ccp2(CCP_PWM); 
+0390:  BCF    F94.1
+0392:  BCF    F8B.1
+0394:  MOVWF  FBA
+....................     setup_timer_2(T2_DIV_BY_16, 255, 1); 
+0396:  MOVLW  00
+0398:  IORLW  06
+039A:  MOVWF  FCA
+039C:  MOVLW  FF
+039E:  MOVWF  FCB
+....................  
+....................     motors_stop(); 
+03A0:  RCALL  01EE
+....................  
+....................     clear_interrupt(INT_RDA); 
+03A2:  MOVF   FAE,W
+....................     enable_interrupts(INT_RDA); 
+03A4:  BSF    F9D.5
+....................     enable_interrupts(GLOBAL); 
+03A6:  MOVLW  C0
+03A8:  IORWF  FF2,F
+....................  
+....................     while (TRUE) { 
+....................         if (new_cmd) { 
+03AA:  BTFSS  1A.0
+03AC:  BRA    03D8
+....................             char cmd_copy = last_cmd; 
+03AE:  MOVFF  19,1F
+....................             new_cmd = FALSE; 
+03B2:  BCF    1A.0
+....................             apply_command(cmd_copy); 
+03B4:  MOVFF  1F,20
+03B8:  BRA    02A2
+....................             // Keep replies short so BLE notify buffers don't overflow 
+....................             fprintf(BLE, "OK:%c\n", cmd_copy); 
+03BA:  MOVLW  80
+03BC:  MOVWF  FF6
+03BE:  MOVLW  01
+03C0:  MOVWF  FF7
+03C2:  MOVLW  03
+03C4:  MOVWF  20
+03C6:  BRA    0304
+03C8:  MOVF   1F,W
+03CA:  BTFSS  F9E.4
+03CC:  BRA    03CA
+03CE:  MOVWF  FAD
+03D0:  MOVLW  0A
+03D2:  BTFSS  F9E.4
+03D4:  BRA    03D2
+03D6:  MOVWF  FAD
+....................         } 
+....................  
+....................         delay_ms(10); 
+03D8:  MOVLW  0A
+03DA:  MOVWF  20
+03DC:  BRA    0326
+....................         watchdog_ticks++; 
+03DE:  INCF   1B,F
+03E0:  BTFSC  FD8.2
+03E2:  INCF   1C,F
+....................         if (watchdog_ticks >= 100) { // ~1.0 s timeout 
+03E4:  MOVF   1C,F
+03E6:  BNZ   03EE
+03E8:  MOVF   1B,W
+03EA:  SUBLW  63
+03EC:  BC    03F6
+....................             motors_stop(); 
+03EE:  RCALL  01EE
+....................             watchdog_ticks = 100; 
+03F0:  CLRF   1C
+03F2:  MOVLW  64
+03F4:  MOVWF  1B
+....................         } 
+03F6:  BRA    03AA
+....................     } 
+.................... } 
+03F8:  SLEEP 
+
+Configuration Fuses:
+   Word  1: CC24   PLL5 CPUDIV1 USBDIV HS FCMEN IESO
+   Word  2: 1E3E   PUT BROWNOUT BORV21 VREGEN NOWDT WDT32768
+   Word  3: 8700   CCP2C1 PBADEN LPT1OSC MCLR
+   Word  4: 0081   STVREN NOLVP NOXINST NODEBUG
+   Word  5: C00F   NOPROTECT NOCPB NOCPD
+   Word  6: E00F   NOWRT NOWRTC NOWRTB NOWRTD
+   Word  7: 400F   NOEBTR NOEBTRB

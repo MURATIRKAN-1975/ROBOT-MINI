@@ -1,0 +1,59 @@
+
+ROM used:   1014/32768 (3%)
+            1014/32768 (3%) including unused fragments
+
+            1.1 Average locations per line
+            12.5 Average locations per statement
+
+RAM used:   32/2048 (2%) at main() level
+            47/2048 (2%) worst case
+
+Stack used: 3 worst case (2 in main + 1 for interrupts)
+Stack size: 31
+
+Lines Stmts  %   Files
+----- ----- ---  -----
+  122    81 100  R-KD.c
+  779     0   0  ..\..\..\..\..\Program Files (x86)\PICC\Devices\18F2550.h
+----- -----
+  901    81 Total
+
+Page ROM  %  RAM    Vol Diff  Functions:
+---- --- --- ---    --- ----  ----------
+0     40   2    1             @delay_ms1
+0    102   5    4    257  3.8  set_speeds
+0     28   1    0    104  1.7  motors_stop
+0     38   2    2    110  1.7  motors_forward
+0     38   2    2    110  1.7  motors_reverse
+0     38   2    2    110  1.7  pivot_left
+0     38   2    2    110  1.7  pivot_right
+0     72   4    1    226  2.8  is_drive_cmd
+0    106   5    3    405  6.1  ble_rx_isr
+0     32   2    5             @MUL1616
+0     98   5    1    345  3.7  apply_command
+0    172   8    1    494  4.2  MAIN
+0      8   0    0             @const644
+0     34   2    3             @PSTRINGCN_9600_31766_31767
+ Inline         0             @cinit1
+
+Program metrics:
+    Functions               10
+    Statements              81
+    Comments                151
+    Volume (V)              3726
+    Difficulty (D)          28.5
+    Effort to implement (E) 106169
+    Time to implement (T)   1 hours, 38 minutes
+    Est Delivered Bugs (B)  1
+    Cyclomatic Complexity   20
+    Maintainability (MI)    93
+
+ Segment     Used  Free
+-----------  ----  ----
+00000-00002     4  0  
+00004-00006     0  4  
+00008-000AC   166  0  
+000AE-07FFE   844  31750  
+
+
+

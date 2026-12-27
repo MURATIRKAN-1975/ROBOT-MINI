@@ -1,0 +1,119 @@
+000     @SCRATCH
+001     @SCRATCH
+001     _RETURN_
+002     @SCRATCH
+003     @SCRATCH
+004     @INTERRUPT_AREA
+005     @INTERRUPT_AREA
+006     @INTERRUPT_AREA
+007     @INTERRUPT_AREA
+008     @INTERRUPT_AREA
+009     @INTERRUPT_AREA
+00A     @INTERRUPT_AREA
+00B     @INTERRUPT_AREA
+00C     @INTERRUPT_AREA
+00D     @INTERRUPT_AREA
+00E     @INTERRUPT_AREA
+00F     @INTERRUPT_AREA
+010     @INTERRUPT_AREA
+011     @INTERRUPT_AREA
+012     @INTERRUPT_AREA
+013     @INTERRUPT_AREA
+014     @INTERRUPT_AREA
+015     @INTERRUPT_AREA
+016     @INTERRUPT_AREA
+017     @INTERRUPT_AREA
+018     @INTERRUPT_AREA
+019     last_cmd
+01A.0   new_cmd
+01B-01C watchdog_ticks
+01D-01E current_speed
+01F     MAIN.cmd_copy
+020     apply_command.cmd
+020     @delay_ms1.P1
+020     @PSTRINGCN_9600_31766_31767.P2
+021-022 motors_forward.speed
+021-022 pivot_right.speed
+021-022 motors_reverse.speed
+021-022 pivot_left.speed
+021     @PSTRINGCN_9600_31766_31767.@SCRATCH1
+022     @PSTRINGCN_9600_31766_31767.@SCRATCH2
+023-024 set_speeds.left_duty
+025-026 set_speeds.right_duty
+027     ble_rx_isr.c
+028     is_drive_cmd.c
+028     ble_rx_isr.@SCRATCH1
+029     ble_rx_isr.@SCRATCH2
+02A-02B @MUL1616.P1
+02C-02D @MUL1616.P1
+02E     @MUL1616.@SCRATCH1
+FB4.6   C1OUT
+FB4.7   C2OUT
+FBB     CCP_2_LOW
+FBB     CCP_2
+FBC     CCP_2_HIGH
+FBE     CCP_1
+FBE     CCP_1_LOW
+FBF     CCP_1_HIGH
+FE1-FE2 @READ_PACKED_MEMORY.P1
+FE1-FE2 @WRITE_PACKED_MEMORY.P2
+FE9-FEA @READ_PROGRAM_MEMORY.P1
+FE9-FEA @READ_PACKED_MEMORY.P2
+FE9-FEA @WRITE_PACKED_MEMORY.P3
+FE9-FEA @WRITE_PROGRAM_MEMORY.P4
+FF6-FF8 @WRITE_PROGRAM_MEMORY.P1
+FF6-FF8 @READ_PROGRAM_MEMORY.P2
+
+ROM Allocation:
+0000AE  @MUL1616
+0000CE  is_drive_cmd
+000116  ble_rx_isr
+000180  @const644.call
+000188  set_speeds
+0001EE  motors_stop
+00020A  motors_forward
+000230  motors_reverse
+000256  pivot_left
+00027C  pivot_right
+0002A2  apply_command
+000304  @PSTRINGCN_9600_31766_31767
+000326  @delay_ms1
+00034E  MAIN
+00034E  @cinit1
+000384  @cinit2
+
+Project Directory:
+    C:\Users\mur77\OneDrive\Desktop\R\
+
+Project Files:
+    R-KD.c                                                  [27-Ara-26 19:14  CRC=ED0700D1]
+    ..\..\..\..\..\Program Files (x86)\PICC\Devices\18F2550.h [08-Eyl-15 15:16  CRC=64A9B464]
+
+Source signature=B65A6999
+Program memory checksum=0000
+Program memory CRC=0000
+Hex file CRC=D6D7
+
+Units:
+    R-KD (main)
+
+Compiler Settings:
+    Processor:      PIC18F2550
+    Pointer Size:   16
+    ADC Range:      0-255
+    Opt Level:      9
+    Short,Int,Long: UNSIGNED: 1,8,16
+    Float,Double:   32,32
+    Compile Mode:       CCS5
+
+Output Files:
+    XREF file:   R-KD.xsym
+    Errors:      R-KD.err
+    Ext Symbols: R-KD.esym
+    INHX32:      R-KD.hex
+    Symbols:     R-KD.sym
+    List:        R-KD.lst
+    Debug/COFF:  R-KD.cof
+    Project:     R-KD.ccspjt
+    Call Tree:   R-KD.tre
+    Statistics:  R-KD.STA

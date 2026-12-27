@@ -1,0 +1,7 @@
+>>> Warning 205 "R-KD.c" Line 18(1,1): Unsigned variable is never less than zero
+>>> Warning 204 "R-KD.c" Line 18(1,1): Condition always FALSE
+>>> Warning 205 "R-KD.c" Line 20(1,1): Unsigned variable is never less than zero
+>>> Warning 204 "R-KD.c" Line 20(1,1): Condition always FALSE
+      Memory usage:   ROM=3%      RAM=2% - 2%
+      0 Errors,  4 Warnings.
+Build Successful.
