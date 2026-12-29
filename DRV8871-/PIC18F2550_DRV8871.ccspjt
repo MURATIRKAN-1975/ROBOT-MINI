@@ -1,0 +1,28 @@
+[PROJECT]
+Target=PIC18F2550_DRV8871.hex
+Processor_Text=PIC18F2550
+CCSVersion=5.049
+Compiler=PCH
+[Target Data]
+FileList=PIC18F2550_DRV8871.c
+[PIC18F2550_DRV8871.c]
+Type=4
+[mru-list]
+1=PIC18F2550_DRV8871.c
+[Units]
+Count=1
+1=PIC18F2550_DRV8871 (main)
+
+[defines]
+buildcount=1
+
+[ProjectLog]
+Days=1
+D1=29-12-2026
+D1_L=2
+D1_L1=[26148]Stopped Editing.
+TotalEdit=1
+TotalDebug=0
+D1_E=1
+D1_D=0
+D1_L2=[26368]Project Closed.

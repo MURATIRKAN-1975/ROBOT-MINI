@@ -1,0 +1,436 @@
+CCS PCH C Compiler, Version 5.049, 5967               29-Ara-26 07:11
+
+               Filename:   C:\Users\mur77\OneDrive\Desktop\DRV8871-\PIC18F2550_DRV8871.lst
+
+               ROM used:   622 bytes (2%)
+                           Largest free fragment is 32146
+               RAM used:   7 (0%) at main() level
+                           11 (1%) worst case
+               Stack used: 1 locations
+               Stack size: 31
+
+*
+0000:  GOTO   012A
+.................... #include <18F2550.h> 
+.................... //////////// Standard Header file for the PIC18F2550 device //////////////// 
+.................... /////////////////////////////////////////////////////////////////////////// 
+.................... ////        (C) Copyright 1996, 2014 Custom Computer Services          //// 
+.................... //// This source code may only be used by licensed users of the CCS C  //// 
+.................... //// compiler.  This source code may only be distributed to other      //// 
+.................... //// licensed users of the CCS C compiler.  No other use, reproduction //// 
+.................... //// or distribution is permitted without written permission.          //// 
+.................... //// Derivative programs created using this software in object code    //// 
+.................... //// form are not restricted in any way.                               //// 
+.................... /////////////////////////////////////////////////////////////////////////// 
+.................... #device PIC18F2550 
+....................  
+.................... #list 
+....................  
+.................... #fuses HS, NOWDT, NOPROTECT, NOLVP, NODEBUG 
+.................... #use delay(clock=20000000) 
+*
+0104:  CLRF   FEA
+0106:  MOVLW  08
+0108:  MOVWF  FE9
+010A:  MOVF   FEF,W
+010C:  BZ    0128
+010E:  MOVLW  06
+0110:  MOVWF  01
+0112:  CLRF   00
+0114:  DECFSZ 00,F
+0116:  BRA    0114
+0118:  DECFSZ 01,F
+011A:  BRA    0112
+011C:  MOVLW  7B
+011E:  MOVWF  00
+0120:  DECFSZ 00,F
+0122:  BRA    0120
+0124:  DECFSZ FEF,F
+0126:  BRA    010E
+0128:  RETURN 0
+....................  
+.................... // DRV8871 BAGLAN 
+.................... // CCP1 (RC2, Pin 13) -> DRV8871 IN1 
+.................... // CCP2 (RC1, Pin 12) -> DRV8871 IN2 
+....................  
+.................... typedef enum { 
+....................     MOTOR_COAST = 0, 
+....................     MOTOR_FORWARD, 
+....................     MOTOR_REVERSE, 
+....................     MOTOR_BRAKE 
+.................... } MotorMode_t; 
+....................  
+.................... void motor_set_pwm(MotorMode_t mode, int16 duty_10bit) { 
+*
+0004:  CLRF   0B
+0006:  CLRF   0A
+....................     int16 zero_duty = 0; 
+....................  
+....................     if (duty_10bit > 1023) { 
+0008:  MOVF   09,W
+000A:  SUBLW  03
+000C:  BC    0014
+....................         duty_10bit = 1023; 
+000E:  MOVLW  03
+0010:  MOVWF  09
+0012:  SETF   08
+....................     } 
+....................  
+....................     switch (mode) { 
+0014:  MOVF   07,W
+0016:  XORLW  01
+0018:  BZ    0028
+001A:  XORLW  03
+001C:  BZ    0086
+001E:  XORLW  01
+0020:  BZ    00E4
+0022:  XORLW  03
+0024:  BZ    00F4
+0026:  BRA    00F4
+....................         case MOTOR_FORWARD: 
+....................             // IN1 (RC2) = PWM, IN2 (RC1) = 0 
+....................             set_pwm2_duty(zero_duty); 
+0028:  MOVFF  0B,02
+002C:  MOVFF  0A,01
+0030:  RRCF   02,F
+0032:  RRCF   01,F
+0034:  RRCF   02,F
+0036:  RRCF   01,F
+0038:  RRCF   02,F
+003A:  MOVFF  01,FBB
+003E:  RRCF   02,F
+0040:  RRCF   02,W
+0042:  ANDLW  30
+0044:  MOVWF  00
+0046:  MOVF   FBA,W
+0048:  ANDLW  CF
+004A:  IORWF  00,W
+004C:  MOVWF  FBA
+....................             setup_ccp2(CCP_OFF); 
+004E:  MOVLW  F0
+0050:  ANDWF  FBA,F
+....................             output_low(PIN_C1); 
+0052:  BCF    F94.1
+0054:  BCF    F8B.1
+....................  
+....................             setup_ccp1(CCP_PWM); 
+0056:  BCF    F94.2
+0058:  BCF    F8B.2
+005A:  MOVLW  0C
+005C:  MOVWF  FBD
+....................             set_pwm1_duty(duty_10bit); 
+005E:  MOVFF  09,02
+0062:  MOVFF  08,01
+0066:  RRCF   02,F
+0068:  RRCF   01,F
+006A:  RRCF   02,F
+006C:  RRCF   01,F
+006E:  RRCF   02,F
+0070:  MOVFF  01,FBE
+0074:  RRCF   02,F
+0076:  RRCF   02,W
+0078:  ANDLW  30
+007A:  MOVWF  00
+007C:  MOVF   FBD,W
+007E:  ANDLW  CF
+0080:  IORWF  00,W
+0082:  MOVWF  FBD
+....................             break; 
+0084:  BRA    0102
+....................  
+....................         case MOTOR_REVERSE: 
+....................             // IN1 (RC2) = 0, IN2 (RC1) = PWM 
+....................             set_pwm1_duty(zero_duty); 
+0086:  MOVFF  0B,02
+008A:  MOVFF  0A,01
+008E:  RRCF   02,F
+0090:  RRCF   01,F
+0092:  RRCF   02,F
+0094:  RRCF   01,F
+0096:  RRCF   02,F
+0098:  MOVFF  01,FBE
+009C:  RRCF   02,F
+009E:  RRCF   02,W
+00A0:  ANDLW  30
+00A2:  MOVWF  00
+00A4:  MOVF   FBD,W
+00A6:  ANDLW  CF
+00A8:  IORWF  00,W
+00AA:  MOVWF  FBD
+....................             setup_ccp1(CCP_OFF); 
+00AC:  MOVLW  F0
+00AE:  ANDWF  FBD,F
+....................             output_low(PIN_C2); 
+00B0:  BCF    F94.2
+00B2:  BCF    F8B.2
+....................  
+....................             setup_ccp2(CCP_PWM); 
+00B4:  BCF    F94.1
+00B6:  BCF    F8B.1
+00B8:  MOVLW  0C
+00BA:  MOVWF  FBA
+....................             set_pwm2_duty(duty_10bit); 
+00BC:  MOVFF  09,02
+00C0:  MOVFF  08,01
+00C4:  RRCF   02,F
+00C6:  RRCF   01,F
+00C8:  RRCF   02,F
+00CA:  RRCF   01,F
+00CC:  RRCF   02,F
+00CE:  MOVFF  01,FBB
+00D2:  RRCF   02,F
+00D4:  RRCF   02,W
+00D6:  ANDLW  30
+00D8:  MOVWF  00
+00DA:  MOVF   FBA,W
+00DC:  ANDLW  CF
+00DE:  IORWF  00,W
+00E0:  MOVWF  FBA
+....................             break; 
+00E2:  BRA    0102
+....................  
+....................         case MOTOR_BRAKE: 
+....................             // IN1 = 1, IN2 = 1 (active slow-decay braking) 
+....................             setup_ccp1(CCP_OFF); 
+00E4:  MOVLW  F0
+00E6:  ANDWF  FBD,F
+....................             setup_ccp2(CCP_OFF); 
+00E8:  ANDWF  FBA,F
+....................             output_high(PIN_C2); 
+00EA:  BCF    F94.2
+00EC:  BSF    F8B.2
+....................             output_high(PIN_C1); 
+00EE:  BCF    F94.1
+00F0:  BSF    F8B.1
+....................             break; 
+00F2:  BRA    0102
+....................  
+....................         case MOTOR_COAST: 
+....................         default: 
+....................             // IN1 = 0, IN2 = 0 (high-impedance coasting) 
+....................             setup_ccp1(CCP_OFF); 
+00F4:  MOVLW  F0
+00F6:  ANDWF  FBD,F
+....................             setup_ccp2(CCP_OFF); 
+00F8:  ANDWF  FBA,F
+....................             output_low(PIN_C2); 
+00FA:  BCF    F94.2
+00FC:  BCF    F8B.2
+....................             output_low(PIN_C1); 
+00FE:  BCF    F94.1
+0100:  BCF    F8B.1
+....................             break; 
+....................     } 
+0102:  RETURN 0
+.................... } 
+....................  
+.................... void main(void) { 
+*
+012A:  CLRF   FF8
+012C:  BCF    FD0.7
+012E:  MOVF   FC1,W
+0130:  ANDLW  C0
+0132:  IORLW  0F
+0134:  MOVWF  FC1
+0136:  MOVLW  07
+0138:  MOVWF  FB4
+....................     int16 duty; 
+....................  
+....................     set_tris_c(0x00); // Set PORTC as outputs 
+013A:  MOVLW  00
+013C:  MOVWF  F94
+....................  
+....................     // ~20 kHz PWM at 20 MHz oscillator: 
+....................     // period = (249 + 1) * 4 * (1 / 20 MHz) * 1 = 50 us -> 20 kHz 
+....................     setup_timer_2(T2_DIV_BY_1, 249, 1); 
+013E:  IORLW  04
+0140:  MOVWF  FCA
+0142:  MOVLW  F9
+0144:  MOVWF  FCB
+....................  
+....................     motor_set_pwm(MOTOR_COAST, 0); 
+0146:  CLRF   07
+0148:  CLRF   09
+014A:  CLRF   08
+014C:  RCALL  0004
+....................  
+....................     while (TRUE) { 
+....................         // Smooth forward ramp (0% -> ~80% duty) 
+....................         for (duty = 0; duty <= 819; duty += 8) { 
+014E:  CLRF   06
+0150:  CLRF   05
+0152:  MOVF   06,W
+0154:  SUBLW  03
+0156:  BNC   017E
+0158:  BNZ   0160
+015A:  MOVF   05,W
+015C:  SUBLW  33
+015E:  BNC   017E
+....................             motor_set_pwm(MOTOR_FORWARD, duty); 
+0160:  MOVLW  01
+0162:  MOVWF  07
+0164:  MOVFF  06,09
+0168:  MOVFF  05,08
+016C:  RCALL  0004
+....................             delay_ms(15); 
+016E:  MOVLW  0F
+0170:  MOVWF  08
+0172:  RCALL  0104
+0174:  MOVLW  08
+0176:  ADDWF  05,F
+0178:  MOVLW  00
+017A:  ADDWFC 06,F
+017C:  BRA    0152
+....................         } 
+....................         delay_ms(400); 
+017E:  MOVLW  02
+0180:  MOVWF  07
+0182:  MOVLW  C8
+0184:  MOVWF  08
+0186:  RCALL  0104
+0188:  DECFSZ 07,F
+018A:  BRA    0182
+....................  
+....................         // Smooth forward deceleration to stop 
+....................         for (duty = 819; duty > 0; duty -= 8) { 
+018C:  MOVLW  03
+018E:  MOVWF  06
+0190:  MOVLW  33
+0192:  MOVWF  05
+0194:  MOVF   05,F
+0196:  BNZ   019C
+0198:  MOVF   06,F
+019A:  BZ    01BA
+....................             motor_set_pwm(MOTOR_FORWARD, duty); 
+019C:  MOVLW  01
+019E:  MOVWF  07
+01A0:  MOVFF  06,09
+01A4:  MOVFF  05,08
+01A8:  RCALL  0004
+....................             delay_ms(15); 
+01AA:  MOVLW  0F
+01AC:  MOVWF  08
+01AE:  RCALL  0104
+01B0:  MOVLW  08
+01B2:  SUBWF  05,F
+01B4:  MOVLW  00
+01B6:  SUBWFB 06,F
+01B8:  BRA    0194
+....................         } 
+....................         motor_set_pwm(MOTOR_COAST, 0); 
+01BA:  CLRF   07
+01BC:  CLRF   09
+01BE:  CLRF   08
+01C0:  RCALL  0004
+....................         delay_ms(400); 
+01C2:  MOVLW  02
+01C4:  MOVWF  07
+01C6:  MOVLW  C8
+01C8:  MOVWF  08
+01CA:  RCALL  0104
+01CC:  DECFSZ 07,F
+01CE:  BRA    01C6
+....................  
+....................         // Smooth reverse ramp (0% -> ~80% duty) 
+....................         for (duty = 0; duty <= 819; duty += 8) { 
+01D0:  CLRF   06
+01D2:  CLRF   05
+01D4:  MOVF   06,W
+01D6:  SUBLW  03
+01D8:  BNC   0200
+01DA:  BNZ   01E2
+01DC:  MOVF   05,W
+01DE:  SUBLW  33
+01E0:  BNC   0200
+....................             motor_set_pwm(MOTOR_REVERSE, duty); 
+01E2:  MOVLW  02
+01E4:  MOVWF  07
+01E6:  MOVFF  06,09
+01EA:  MOVFF  05,08
+01EE:  RCALL  0004
+....................             delay_ms(15); 
+01F0:  MOVLW  0F
+01F2:  MOVWF  08
+01F4:  RCALL  0104
+01F6:  MOVLW  08
+01F8:  ADDWF  05,F
+01FA:  MOVLW  00
+01FC:  ADDWFC 06,F
+01FE:  BRA    01D4
+....................         } 
+....................         delay_ms(400); 
+0200:  MOVLW  02
+0202:  MOVWF  07
+0204:  MOVLW  C8
+0206:  MOVWF  08
+0208:  RCALL  0104
+020A:  DECFSZ 07,F
+020C:  BRA    0204
+....................  
+....................         // Smooth reverse deceleration to stop 
+....................         for (duty = 819; duty > 0; duty -= 8) { 
+020E:  MOVLW  03
+0210:  MOVWF  06
+0212:  MOVLW  33
+0214:  MOVWF  05
+0216:  MOVF   05,F
+0218:  BNZ   021E
+021A:  MOVF   06,F
+021C:  BZ    023C
+....................             motor_set_pwm(MOTOR_REVERSE, duty); 
+021E:  MOVLW  02
+0220:  MOVWF  07
+0222:  MOVFF  06,09
+0226:  MOVFF  05,08
+022A:  RCALL  0004
+....................             delay_ms(15); 
+022C:  MOVLW  0F
+022E:  MOVWF  08
+0230:  RCALL  0104
+0232:  MOVLW  08
+0234:  SUBWF  05,F
+0236:  MOVLW  00
+0238:  SUBWFB 06,F
+023A:  BRA    0216
+....................         } 
+....................         motor_set_pwm(MOTOR_BRAKE, 0); 
+023C:  MOVLW  03
+023E:  MOVWF  07
+0240:  CLRF   09
+0242:  CLRF   08
+0244:  RCALL  0004
+....................         delay_ms(500); 
+0246:  MOVLW  02
+0248:  MOVWF  07
+024A:  MOVLW  FA
+024C:  MOVWF  08
+024E:  RCALL  0104
+0250:  DECFSZ 07,F
+0252:  BRA    024A
+....................  
+....................         motor_set_pwm(MOTOR_COAST, 0); 
+0254:  CLRF   07
+0256:  CLRF   09
+0258:  CLRF   08
+025A:  RCALL  0004
+....................         delay_ms(500); 
+025C:  MOVLW  02
+025E:  MOVWF  07
+0260:  MOVLW  FA
+0262:  MOVWF  08
+0264:  RCALL  0104
+0266:  DECFSZ 07,F
+0268:  BRA    0260
+026A:  BRA    014E
+....................     } 
+.................... } 
+026C:  SLEEP 
+
+Configuration Fuses:
+   Word  1: CC3F   PLL12 CPUDIV4 USBDIV HS FCMEN IESO
+   Word  2: 1E3E   PUT BROWNOUT BORV21 VREGEN NOWDT WDT32768
+   Word  3: 8700   CCP2C1 PBADEN LPT1OSC MCLR
+   Word  4: 0081   STVREN NOLVP NOXINST NODEBUG
+   Word  5: C00F   NOPROTECT NOCPB NOCPD
+   Word  6: E00F   NOWRT NOWRTC NOWRTB NOWRTD
+   Word  7: 400F   NOEBTR NOEBTRB

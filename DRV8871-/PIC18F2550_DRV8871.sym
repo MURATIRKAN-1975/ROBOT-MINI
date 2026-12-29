@@ -1,0 +1,70 @@
+000     @SCRATCH
+001     @SCRATCH
+001     _RETURN_
+002     @SCRATCH
+003     @SCRATCH
+005-006 MAIN.duty
+007     motor_set_pwm.mode
+007     MAIN.@SCRATCH1
+008-009 motor_set_pwm.duty_10bit
+008     @delay_ms1.P1
+00A-00B motor_set_pwm.zero_duty
+FB4.6   C1OUT
+FB4.7   C2OUT
+FBB     CCP_2
+FBB     CCP_2_LOW
+FBC     CCP_2_HIGH
+FBE     CCP_1
+FBE     CCP_1_LOW
+FBF     CCP_1_HIGH
+FE1-FE2 @READ_PACKED_MEMORY.P1
+FE1-FE2 @WRITE_PACKED_MEMORY.P2
+FE9-FEA @READ_PACKED_MEMORY.P1
+FE9-FEA @WRITE_PROGRAM_MEMORY.P2
+FE9-FEA @WRITE_PACKED_MEMORY.P3
+FE9-FEA @READ_PROGRAM_MEMORY.P4
+FF6-FF8 @WRITE_PROGRAM_MEMORY.P1
+FF6-FF8 @READ_PROGRAM_MEMORY.P2
+
+ROM Allocation:
+000004  motor_set_pwm
+000104  @delay_ms1
+00012A  MAIN
+00012A  @cinit1
+00013A  @cinit2
+
+Project Directory:
+    C:\Users\mur77\OneDrive\Desktop\DRV8871-\
+
+Project Files:
+    PIC18F2550_DRV8871.c                                    [29-Ara-26 07:11  CRC=8A6F2CF8]
+    ..\..\..\..\..\Program Files (x86)\PICC\Devices\18F2550.h [08-Eyl-15 15:16  CRC=64A9B464]
+
+Source signature=53C295C0
+Program memory checksum=0000
+Program memory CRC=0000
+Hex file CRC=8A61
+
+Units:
+    PIC18F2550_DRV8871 (main)
+
+Compiler Settings:
+    Processor:      PIC18F2550
+    Pointer Size:   16
+    ADC Range:      0-255
+    Opt Level:      9
+    Short,Int,Long: UNSIGNED: 1,8,16
+    Float,Double:   32,32
+    Compile Mode:       CCS5
+
+Output Files:
+    XREF file:   PIC18F2550_DRV8871.xsym
+    Errors:      PIC18F2550_DRV8871.err
+    Ext Symbols: PIC18F2550_DRV8871.esym
+    INHX32:      PIC18F2550_DRV8871.hex
+    Symbols:     PIC18F2550_DRV8871.sym
+    List:        PIC18F2550_DRV8871.lst
+    Debug/COFF:  PIC18F2550_DRV8871.cof
+    Project:     PIC18F2550_DRV8871.ccspjt
+    Call Tree:   PIC18F2550_DRV8871.tre
+    Statistics:  PIC18F2550_DRV8871.STA
